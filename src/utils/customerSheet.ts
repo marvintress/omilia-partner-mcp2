@@ -796,7 +796,7 @@ export async function downloadCustomerSpreadsheet(
     ],
     [
       'BYOLLM Model & Speech Stack Tier',
-      'Switches Packaged BYOLLM (Cognigy / Kore.ai / Parloa) pass-through pricing between Flagship Voice (default: $0.46/res base, surge^0.15 — Frontier/Realtime LLM + Commercial ASR + ElevenLabs-tier Premium TTS + orchestration) and Discounted Mini ($0.36/res base, surge^0.28 — Mini/Flash LLM + Standard TTS), both plus $15K/mo license and 35% escalated attempt burn.',
+      'Switches Packaged BYOLLM (Cognigy / Kore.ai / Parloa) pass-through pricing between Flagship Voice (default: $0.46/res base, surge^0.45 burst overage — Frontier/Realtime LLM + Commercial ASR + ElevenLabs-tier Premium TTS + orchestration) and Discounted Mini ($0.36/res base, surge^0.48 burst overage — Mini/Flash LLM + Standard TTS), both plus $15K/mo license, 35% escalated attempt burn, and peak-queue containment attrition above 1.5x surge.',
     ],
     [
       'Legacy IVR Containment (%)',

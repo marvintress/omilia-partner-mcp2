@@ -162,8 +162,11 @@ export function calculateUnitEconomics(
   // Unlike Omilia outcome pricing ($0 on unresolved escalations), metered ASR/LLM/TTS stacks bill
   // for failed/escalated attempts (~35% of a full turn's minutes/tokens before handing off to an agent).
   const COMPETITOR_ESCALATED_ATTEMPT_WEIGHT = 0.35;
+  // Above 1.5x peak traffic, external LLM/TTS queue congestion adds barge-in drops (-2 pts per +1.0x surge, max -6 pts).
+  const surgeContainmentDrop =
+    inputs.surge > 1.5 ? Math.min(0.06, (inputs.surge - 1.5) * 0.02) : 0;
   const computeCompetitorRunRate = (profile: CompetitorProfile) => {
-    const cCont = Math.max(baseCont + 0.08, targetCont - profile.containmentLag);
+    const cCont = Math.max(baseCont + 0.04, targetCont - profile.containmentLag - surgeContainmentDrop);
     const cAuto = effectiveMonthlyCalls * cCont;
     const cEsc = effectiveMonthlyCalls * (1 - cCont);
     const cSurgePenalty = Math.pow(inputs.surge, profile.surgeExponent);
@@ -227,13 +230,15 @@ export function calculateUnitEconomics(
       : maxOmiliaRawHuman;
   const maxAnnualOmilia =
     (maxSurgeCalls * targetCont * inputs.omiliaOutcomeRate + maxOmiliaHuman + 6500) * 12;
-  const maxDiyRawHuman = maxSurgeCalls * (1 - diyContainment) * unitHumanCost;
+  const maxSurgeContDrop = Math.min(0.06, (maxSurge - 1.5) * 0.02);
+  const maxDiyCont = Math.max(baseCont + 0.04, targetCont - competitorProfile.containmentLag - maxSurgeContDrop);
+  const maxDiyRawHuman = maxSurgeCalls * (1 - maxDiyCont) * unitHumanCost;
   const maxDiyHuman =
     maxLegacyHumanCost >= maxDiyRawHuman
       ? maxLegacyHumanCost - realizationFactor * (maxLegacyHumanCost - maxDiyRawHuman)
       : maxDiyRawHuman;
   const maxDiyMeteredCalls =
-    maxSurgeCalls * (diyContainment + (1 - diyContainment) * COMPETITOR_ESCALATED_ATTEMPT_WEIGHT);
+    maxSurgeCalls * (maxDiyCont + (1 - maxDiyCont) * COMPETITOR_ESCALATED_ATTEMPT_WEIGHT);
   const maxAnnualDiy =
     (maxDiyMeteredCalls *
       (competitorProfile.baseVariableRate * Math.pow(maxSurge, competitorProfile.surgeExponent)) +

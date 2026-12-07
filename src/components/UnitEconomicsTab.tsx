@@ -379,7 +379,7 @@ export const UnitEconomicsTab: React.FC<UnitEconomicsTabProps> = ({
                     <InfoTooltip
                       label="Peak Surge Multiplier"
                       description="Models seasonal spikes (storms, CAT claims, Black Friday, open enrollment) from 1.0x to 4.0x baseline volume."
-                      tcoImpact={`${comp.shortLabel} metered token, ASR/TTS & retry usage scales nonlinearly (surge^${comp.surgeExponent.toFixed(2)}), sharply expanding Omilia's 3-year TCO advantage.`}
+                      tcoImpact={`${comp.shortLabel} burst concurrency & retry tokens scale nonlinearly (surge^${comp.surgeExponent.toFixed(2)}) and suffer peak-queue latency attrition above 1.5x (-2 pts per +1.0x), visibly widening Omilia's flat-rate advantage.`}
                     />
                   </span>
                   <span className="font-mono font-semibold tabular-nums text-amber-700 dark:text-amber-400">
@@ -847,8 +847,8 @@ export const UnitEconomicsTab: React.FC<UnitEconomicsTabProps> = ({
                   </span>
                   <InfoTooltip
                     label="BYOLLM Model & Speech Stack Tier"
-                    description="Switches Cognigy / Kore / Parloa pass-through voice AI stack pricing between Flagship Voice (frontier/realtime LLM + commercial ASR + ElevenLabs-tier premium neural TTS + orchestration at $0.46/res base, surge^0.15) and Discounted Mini (mini/flash LLM + standard TTS at $0.36/res base, surge^0.28)."
-                    tcoImpact="Updates pass-through $/resolved pricing across Year-1 TCO bars, 36-month cumulative cash flow, and CFO breakdowns while holding containment constant."
+                    description="Switches Cognigy / Kore / Parloa pass-through voice AI stack pricing between Flagship Voice (frontier/realtime LLM + commercial ASR + ElevenLabs-tier premium neural TTS + orchestration at $0.46/res base, surge^0.45 burst overage) and Discounted Mini (mini/flash LLM + standard TTS at $0.36/res base, surge^0.48 burst overage)."
+                    tcoImpact="Updates pass-through $/resolved pricing across Year-1 TCO bars, 36-month cumulative cash flow, and CFO breakdowns while peak surge >1.5x also models external queue-latency attrition."
                   />
                 </div>
 

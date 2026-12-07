@@ -21,9 +21,9 @@ export const BYOLLM_STACK_TIERS: Record<ByollmStackTier, ByollmStackTierProfile>
     shortLabel: 'Flagship Voice',
     label: 'Flagship Voice (Frontier LLM + Premium TTS)',
     description:
-      'Models enterprise voice stacks combining a flagship/realtime LLM (GPT-4o / Claude / Gemini Pro), commercial ASR/STT, premium neural TTS (ElevenLabs tier), and an orchestrator license ($0.46/res base, surge^0.15).',
+      'Models enterprise voice stacks combining a flagship/realtime LLM (GPT-4o / Claude / Gemini Pro), commercial ASR/STT, premium neural TTS (ElevenLabs tier), and an orchestrator license ($0.46/res base, surge^0.45 burst overage).',
     baseVariableRate: 0.46,
-    surgeExponent: 0.15,
+    surgeExponent: 0.45,
     monthlyLicenseOrTaxBase: 15000,
   },
   mini: {
@@ -31,9 +31,9 @@ export const BYOLLM_STACK_TIERS: Record<ByollmStackTier, ByollmStackTierProfile>
     shortLabel: 'Discounted Mini',
     label: 'Discounted Mini (Mini LLM + Std TTS)',
     description:
-      'Models cost-optimized volume contracts using a mini/flash LLM, standard neural TTS, commercial ASR, and orchestrator platform license ($0.36/res base, surge^0.28).',
+      'Models cost-optimized volume contracts using a mini/flash LLM, standard neural TTS, commercial ASR, and orchestrator platform license ($0.36/res base, surge^0.48 burst overage).',
     baseVariableRate: 0.36,
-    surgeExponent: 0.28,
+    surgeExponent: 0.48,
     monthlyLicenseOrTaxBase: 15000,
   },
 };
@@ -77,7 +77,7 @@ export const COMPETITOR_PROFILES: Record<CompetitorArchetype, CompetitorProfile>
     ecosystemLabel: 'CCaaS Lock-In Conflict (NiCE vs. Genesys/AWS/RC)',
     waterfallLatencyMs: 2150,
     baseVariableRate: 0.46,
-    surgeExponent: 0.15,
+    surgeExponent: 0.45,
     monthlyLicenseOrTaxBase: 15000,
     maintenanceTaxLabel: 'Annual License + Pass-Through Token/ASR/TTS',
     containmentLag: 0.06,

@@ -275,7 +275,7 @@ export const WorkbenchGuideWidget: React.FC<WorkbenchGuideWidgetProps> = ({
       name: 'BYOLLM Model & Speech Stack Tier (Flagship vs. Mini)',
       currentValue: BYOLLM_STACK_TIERS[byollmStackTier].shortLabel,
       whatItDoes:
-        'When Packaged BYOLLM is selected, switches between Flagship Voice (frontier/realtime LLM + commercial ASR + ElevenLabs-tier premium TTS @ $0.46/res base, surge^0.15) and Discounted Mini (mini/flash LLM + standard TTS @ $0.36/res base, surge^0.28).',
+        'When Packaged BYOLLM is selected, switches between Flagship Voice (frontier/realtime LLM + commercial ASR + ElevenLabs-tier premium TTS @ $0.46/res base, surge^0.45 burst overage) and Discounted Mini (mini/flash LLM + standard TTS @ $0.36/res base, surge^0.48 burst overage).',
       whyItMatters:
         'Reflects real-world enterprise pricing ranges on Cognigy/Kore/Parloa deals (~$0.12–$0.20/min mini vs. ~$0.25–$0.40/min flagship neural voice) so partners can model either a stripped-down mini stack or production flagship voice parity.',
       keywords: [
@@ -384,7 +384,7 @@ export const WorkbenchGuideWidget: React.FC<WorkbenchGuideWidgetProps> = ({
       name: 'Seasonal / Outage Peak Surge Multiplier',
       currentValue: `${inputs.surge.toFixed(1)}x`,
       whatItDoes:
-        `Multiplies monthly volume (1.0x–4.0x) and triggers a nonlinear surge^${results.competitorProfile.surgeExponent.toFixed(2)} metered usage / token penalty on ${results.competitorProfile.shortLabel}.`,
+        `Multiplies monthly volume (1.0x–4.0x) and triggers a nonlinear surge^${results.competitorProfile.surgeExponent.toFixed(2)} burst overage / token penalty plus peak-queue latency attrition above 1.5x (-2 pts per +1.0x) on ${results.competitorProfile.shortLabel}.`,
       whyItMatters:
         `Demonstrates why ${results.competitorProfile.shortLabel} bills spike unpredictably during peak volume or deep RAG turns—while Omilia’s flat outcome rate holds steady.`,
       keywords: ['surge', 'peak', 'multiplier', 'storm', 'spike', 'diy', 'llm', 'token', 'rag'],
