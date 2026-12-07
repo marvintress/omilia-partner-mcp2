@@ -150,7 +150,8 @@ const TOUR_STEPS: {
     title: 'Step 5 of 5 · Live MCP Protocol, Latency Waterfall & Call Turn Replay',
     summary: ({ preset }) => {
       const maxMs = Math.max(...preset.mcpSystems.map((s) => s.ms));
-      return `Demonstrates OCP as MCP Client calling customer-hosted MCP servers with Zero Frontier Egress.\n\nWhat you can tweak here:\n• Click "Simulate Call Turn" to replay an end-to-end vertical turn (8kHz ASR → Parallel MCP → Lexis <45ms TTS → UUI Handoff).\n• Inspect the Voice Latency Budget Waterfall (${maxMs + 42}ms Omilia vs. 1,200ms caller hang-up threshold) & Glass Box JSON-RPC 2.0 Audit Trace.\n• Toggle Localhost HTTP Bridge (:3333/mcp) vs. Embedded JSON-RPC 2.0 runtime, trigger all 5 RPC actions, or download the TypeScript MCP server.`;
+      const totalMs = 160 + 110 + maxMs + 42;
+      return `Demonstrates OCP as MCP Client calling customer-hosted MCP servers with Zero Frontier Egress.\n\nWhat you can tweak here:\n• Click "Simulate Call Turn" to replay a 5-stage vertical turn (8kHz ASR → Deterministic miniApp® PII Capture & Vaulting → Parallel MCP → Lexis <45ms TTS → UUI Handoff).\n• Inspect the apples-to-apples Voice Latency Budget Waterfall (${totalMs}ms Omilia incl. Native ASR + In-Core NLU + Parallel MCP + Lexis vs. 1,200ms hang-up threshold) & Glass Box JSON-RPC 2.0 Audit Trace.\n• Toggle Localhost HTTP Bridge (:3333/mcp) vs. Embedded JSON-RPC 2.0 runtime, trigger all 5 RPC actions, or download the TypeScript MCP server.`;
     },
   },
 ];
@@ -693,7 +694,7 @@ export const WorkbenchGuideWidget: React.FC<WorkbenchGuideWidgetProps> = ({
       tab: 'mcp',
       tabLabel: 'MCP Inspector',
       name: 'Voice Latency Waterfall, Live Call Turn Replay & Audit Wire Trace',
-      currentValue: `${maxParallelMs + 42}ms Omilia total`,
+      currentValue: `${160 + 110 + maxParallelMs + 42}ms Omilia total`,
       whatItDoes:
         'Contrasts Omilia’s Parallel Async MCP + <45ms Lexis TTS against multi-hop sequential chains relative to the 1,200ms hang-up threshold, and replays a 5-stage live turn (ASR → Deterministic miniApp® PII Capture & Inline Vaulting → Parallel MCP → Lexis → SIP/UUI Handoff) with Glass Box JSON-RPC traces.',
       whyItMatters:

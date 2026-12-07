@@ -64,9 +64,11 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
 
   const comp = results.competitorProfile;
   const scenario = CALL_TURN_SCENARIOS[preset.key];
+  const omiliaAsrMs = 160;
+  const omiliaDialogMs = 110;
   const maxParallelMs = Math.max(...preset.mcpSystems.map((s) => s.ms));
   const lexisTtsMs = 42;
-  const totalOmiliaMs = maxParallelMs + lexisTtsMs;
+  const totalOmiliaMs = omiliaAsrMs + omiliaDialogMs + maxParallelMs + lexisTtsMs;
   const backendSeqMs = preset.mcpSystems.reduce((acc, s) => acc + s.ms, 0);
   const externalAsrMs = comp.key === 'byollm' ? 380 : 520;
   const orchestratorLlmMs = comp.key === 'byollm' ? 890 : 1420;
@@ -210,12 +212,16 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
                 {
                   vertical: preset.name,
                   dispatchStrategy: 'Parallel Async MCP Fan-Out',
-                  toolResolutionMs: maxParallelMs,
+                  nativeStreamingAsrMs: omiliaAsrMs,
+                  sovereignDialogMs: omiliaDialogMs,
+                  parallelMcpMs: maxParallelMs,
                   lexisNativeTtsMs: lexisTtsMs,
                   totalTurnaroundMs: totalOmiliaMs,
                   competitorSequentialMs: seqSumMs,
-                  slaTargetMs: 300,
-                  slaCompliant: totalOmiliaMs < 300,
+                  mcpOrchestrationSlaMs: 300,
+                  mcpSlaCompliant: maxParallelMs < 300,
+                  voiceHangUpThresholdMs: 1200,
+                  voiceSlaCompliant: totalOmiliaMs < 1200,
                   systemsInvoked: preset.mcpSystems.map((s) => ({
                     system: s.name,
                     latencyMs: s.ms,
@@ -514,12 +520,12 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
                   </h3>
                   <InfoTooltip
                     label="Voice Latency Budget Waterfall"
-                    description="Contrasts Omilia's Parallel Async MCP fan-out + <45ms Lexis TTS against multi-hop sequential chains (External ASR -> Frontier LLM -> APIs -> External TTS) relative to the 1,200ms caller hang-up line."
+                    description="Apples-to-apples end-to-end voice turn comparison: Omilia's vertically integrated stack (Native 8kHz Streaming ASR + Sovereign NLU/Dialog + concurrent Parallel Async MCP fan-out + <45ms Lexis TTS) vs. multi-hop sequential chains (External ASR -> Frontier LLM -> sequential APIs -> External TTS) against the 1,200ms caller hang-up line."
                     tcoImpact="Eliminates the 1.8s–3.5s dead air that causes caller barge-in failures and depresses competitor containment by 6–10 points (6 pts BYOLLM / 10 pts DIY)."
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Measured against the 1,200ms Caller Hang-Up Threshold · {preset.shortName} Stack
+                  Apples-to-apples voice turn vs. 1,200ms Caller Hang-Up Threshold · {preset.shortName} Stack
                 </p>
               </div>
             </div>
@@ -548,7 +554,7 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
                     {seqSumMs.toLocaleString()} ms ({comp.turnLatencyLabel})
                   </span>
                 </div>
-                <div className="flex h-7 w-full overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
+                <div className="flex h-8 w-full overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
                   <div
                     className="flex items-center justify-center bg-rose-700 text-[10px] font-mono font-semibold text-white truncate px-1"
                     style={{ width: `${(externalAsrMs / scaleMax) * 100}%` }}
@@ -571,7 +577,7 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
                         width: `${(sys.ms / scaleMax) * 100}%`,
                         backgroundColor: sys.color,
                       }}
-                      title={`${sys.name}: ${sys.ms}ms`}
+                      title={`${sys.name} (Sequential): ${sys.ms}ms`}
                     >
                       {sys.ms}ms
                     </div>
@@ -584,33 +590,85 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
                     TTS {externalTtsMs}ms
                   </div>
                 </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
+                  <span>Ext. ASR {externalAsrMs}ms</span>
+                  <span>·</span>
+                  <span>LLM {orchestratorLlmMs}ms</span>
+                  <span>·</span>
+                  <span>{preset.mcpSystems.length} Sequential APIs {backendSeqMs}ms</span>
+                  <span>·</span>
+                  <span>Ext. TTS {externalTtsMs}ms</span>
+                </div>
               </div>
 
-              {/* Omilia Parallel Async MCP + Lexis TTS Bar */}
+              {/* Omilia Vertically Integrated End-to-End Bar */}
               <div>
-                <div className="flex items-center justify-between text-xs mb-1.5">
+                <div className="flex flex-wrap items-center justify-between text-xs mb-1.5 gap-2">
                   <span className="font-medium text-teal-700 dark:text-teal-400">
-                    Omilia OCP Parallel Async MCP + Lexis TTS (&lt;45ms)
+                    Omilia OCP Sovereign Stack (Native ASR + NLU + Parallel MCP + Lexis TTS)
                   </span>
-                  <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-                    {totalOmiliaMs} ms ({maxParallelMs}ms MCP + {lexisTtsMs}ms Lexis)
+                  <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400 shrink-0">
+                    {totalOmiliaMs} ms ({(seqSumMs / totalOmiliaMs).toFixed(1)}× faster)
                   </span>
                 </div>
-                <div className="flex h-7 w-full overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
+                <div className="flex h-8 w-full overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
                   <div
-                    className="flex items-center justify-center bg-teal-600 text-[10px] font-mono font-semibold text-white truncate px-1.5"
+                    className="flex items-center justify-center bg-teal-800 text-[10px] font-mono font-semibold text-white truncate px-1 border-r border-white/25"
+                    style={{ width: `${(omiliaAsrMs / scaleMax) * 100}%` }}
+                    title={`Native 8kHz Streaming ASR: ${omiliaAsrMs}ms`}
+                  >
+                    ASR
+                  </div>
+                  <div
+                    className="flex items-center justify-center bg-teal-600 text-[10px] font-mono font-semibold text-white truncate px-1 border-r border-white/25"
+                    style={{ width: `${(omiliaDialogMs / scaleMax) * 100}%` }}
+                    title={`Sovereign In-Core NLU/Dialog: ${omiliaDialogMs}ms`}
+                  >
+                    NLU
+                  </div>
+                  {/* Stacked Concurrent Parallel MCP Fan-Out Lanes */}
+                  <div
+                    className="flex flex-col justify-center gap-[2px] bg-slate-200/80 dark:bg-slate-900/90 px-[2px] py-[2px] border-r border-white/25"
                     style={{ width: `${(maxParallelMs / scaleMax) * 100}%` }}
-                    title={`Parallel Async MCP Fan-Out: ${maxParallelMs}ms`}
+                    title={`Parallel Async MCP Fan-Out (${preset.mcpSystems.length} concurrent calls): ${maxParallelMs}ms max`}
                   >
-                    Parallel MCP ({maxParallelMs}ms)
+                    {preset.mcpSystems.map((sys) => (
+                      <div
+                        key={sys.name}
+                        className="h-full rounded-[2px]"
+                        style={{
+                          width: `${Math.max(25, (sys.ms / maxParallelMs) * 100)}%`,
+                          backgroundColor: sys.color,
+                        }}
+                        title={`${sys.name} (Parallel MCP): ${sys.ms}ms`}
+                      />
+                    ))}
                   </div>
                   <div
-                    className="flex items-center justify-center bg-emerald-600 text-[10px] font-mono font-semibold text-white truncate px-1"
+                    className="flex items-center justify-center bg-emerald-500 text-[10px] font-mono font-semibold text-slate-950 shrink-0 min-w-[12px]"
                     style={{ width: `${(lexisTtsMs / scaleMax) * 100}%` }}
-                    title={`Lexis TTS: ${lexisTtsMs}ms`}
-                  >
-                    Lexis
-                  </div>
+                    title={`Lexis Native TTS: ${lexisTtsMs}ms (<45ms)`}
+                  />
+                </div>
+                <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 font-mono text-[10px] tabular-nums text-slate-600 dark:text-slate-400">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="inline-block h-2 w-2 rounded-[2px] bg-teal-800" />
+                    Native ASR {omiliaAsrMs}ms
+                  </span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="inline-block h-2 w-2 rounded-[2px] bg-teal-600" />
+                    In-Core NLU {omiliaDialogMs}ms
+                  </span>
+                  <span>·</span>
+                  <span>
+                    Parallel MCP {maxParallelMs}ms ({preset.mcpSystems.length} stacked concurrent)
+                  </span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
+                    <span className="inline-block h-2 w-2 rounded-[2px] bg-emerald-500" />
+                    Lexis TTS {lexisTtsMs}ms
+                  </span>
                 </div>
               </div>
             </div>

@@ -196,9 +196,11 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
   const includedUseCases = useCases.filter((uc) => isHighFeasibilityQuadrant(uc) && uc.included !== false);
   const deferredCount = useCases.length - includedUseCases.length;
 
+  const omiliaAsrMs = 160;
+  const omiliaDialogMs = 110;
   const maxParallelMs = Math.max(...preset.mcpSystems.map((s) => s.ms));
   const lexisTtsMs = 42;
-  const totalOmiliaMs = maxParallelMs + lexisTtsMs;
+  const totalOmiliaMs = omiliaAsrMs + omiliaDialogMs + maxParallelMs + lexisTtsMs;
   const backendSeqMs = preset.mcpSystems.reduce((acc, s) => acc + s.ms, 0);
   const externalAsrMs = comp.key === 'byollm' ? 380 : 520;
   const orchestratorLlmMs = comp.key === 'byollm' ? 890 : 1420;
@@ -1800,7 +1802,7 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
       [
         { text: 'Telephony Acoustic ASR (8kHz)', options: { bold: true } },
         { text: `${externalAsrMs} ms (External STT)`, options: { align: 'right', fontFace: MONO, color: C.rose } },
-        { text: '0 ms Incremental (Native)', options: { align: 'right', fontFace: MONO, color: C.tealDark } },
+        { text: `${omiliaAsrMs} ms (Native Streaming)`, options: { align: 'right', fontFace: MONO, color: C.tealDark } },
       ],
       [
         { text: 'Intent Reasoning & Orchestration', options: { bold: true, fill: { color: C.bgLight } } },
@@ -1809,7 +1811,7 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
           options: { align: 'right', fontFace: MONO, color: C.rose, fill: { color: C.bgLight } },
         },
         {
-          text: 'Deterministic + In-Core',
+          text: `${omiliaDialogMs} ms (In-Core NLU)`,
           options: { align: 'right', fontFace: MONO, color: C.tealDark, fill: { color: C.bgLight } },
         },
       ],
@@ -1862,7 +1864,7 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
     });
 
     slide.addText(
-      `Caller Hang-Up Threshold: 1,200ms. Omilia clears all ${preset.mcpSystems.length} backend calls concurrently (${maxParallelMs}ms) + Lexis TTS (${lexisTtsMs}ms) = ${totalOmiliaMs}ms total.`,
+      `Caller Hang-Up Threshold: 1,200ms. Omilia full voice turn = Native ASR (${omiliaAsrMs}ms) + In-Core NLU (${omiliaDialogMs}ms) + ${preset.mcpSystems.length} Parallel MCP calls (${maxParallelMs}ms) + Lexis TTS (${lexisTtsMs}ms) = ${totalOmiliaMs}ms total.`,
       {
         x: 0.6,
         y: 4.85,
