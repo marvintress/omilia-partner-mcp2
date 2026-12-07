@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Code2, Copy, Play } from 'lucide-react';
+import { Check, Code2, Copy, Play, ShieldCheck } from 'lucide-react';
 import {
   ApiReadiness,
   BYOLLM_STACK_TIERS,
@@ -58,7 +58,7 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
   const [reqJson, setReqJson] = useState('');
   const [resJson, setResJson] = useState('');
   const [copiedPane, setCopiedPane] = useState<'req' | 'res' | null>(null);
-  const [replayStage, setReplayStage] = useState<number>(4);
+  const [replayStage, setReplayStage] = useState<number>(5);
   const [isReplaying, setIsReplaying] = useState(false);
   const replayTimersRef = useRef<number[]>([]);
 
@@ -87,20 +87,21 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
   useEffect(() => {
     clearReplayTimers();
     setIsReplaying(false);
-    setReplayStage(4);
+    setReplayStage(5);
   }, [preset.key]);
 
   const handleSimulateCallTurn = () => {
     clearReplayTimers();
     setIsReplaying(true);
     setReplayStage(1);
-    const t1 = window.setTimeout(() => setReplayStage(2), 380);
-    const t2 = window.setTimeout(() => setReplayStage(3), 820);
-    const t3 = window.setTimeout(() => {
-      setReplayStage(4);
+    const t1 = window.setTimeout(() => setReplayStage(2), 400);
+    const t2 = window.setTimeout(() => setReplayStage(3), 920);
+    const t3 = window.setTimeout(() => setReplayStage(4), 1380);
+    const t4 = window.setTimeout(() => {
+      setReplayStage(5);
       setIsReplaying(false);
-    }, 1240);
-    replayTimersRef.current = [t1, t2, t3];
+    }, 1820);
+    replayTimersRef.current = [t1, t2, t3, t4];
   };
 
   const executeRpc = async (action: RpcAction, nextId: number) => {
@@ -193,6 +194,8 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
             vertical: preset.name,
             systems: preset.mcpSystems.map((s) => s.name),
             dispatchMode: 'ASYNC_PARALLEL_NON_BLOCKING',
+            piiHandling: 'DETERMINISTIC_VAULT_TOKENIZED',
+            [scenario.piiCapture.vaultFieldKey]: scenario.piiCapture.vaultToken,
           },
         },
       };
@@ -227,6 +230,9 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
           governanceAudit: {
             zeroFrontierEgress: true,
             piiMaskedInLogs: true,
+            maskedTranscriptField: scenario.piiCapture.maskedDisplay,
+            vaultTokenVerified: scenario.piiCapture.vaultToken,
+            rawPiiEgressBytes: 0,
             schemaValidated: true,
           },
         },
@@ -635,8 +641,8 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
                 </h2>
                 <InfoTooltip
                   label="End-to-End Call Turn Replay"
-                  description="Steps through a real vertical voice turn from 8kHz Speech Capture to Parallel Async MCP Fan-Out, Lexis Native TTS playback, and SIP UUI warm-transfer context."
-                  tcoImpact="Demonstrates both automated resolution speed and CoPilot ACW savings if a call escalates to a human agent."
+                  description="Steps through a 5-stage vertical voice turn: 8kHz Speech Capture, Deterministic miniApp® PII Capture & Inline Vaulting, Parallel Async MCP Fan-Out using the vaulted token, Lexis Native TTS playback, and SIP/UUI warm-transfer context."
+                  tcoImpact="Proves both PCI/HIPAA zero-egress PII protection (vs. sending raw transcripts to external LLMs) and sub-1s latency plus CoPilot ACW savings."
                 />
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -675,20 +681,75 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
               </p>
             </div>
 
-            {/* Stage 2: Parallel MCP Fan-Out */}
+            {/* Stage 2: Deterministic PII Capture & Inline Vaulting */}
             <div
               className={`rounded-lg border p-3.5 transition-opacity duration-200 ${
                 replayStage >= 2
+                  ? 'border-amber-300/80 bg-amber-50/50 opacity-100 dark:border-amber-800/70 dark:bg-amber-950/25'
+                  : 'border-slate-100 opacity-35 dark:border-slate-800/50'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-amber-800 dark:text-amber-400">
+                  <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>02 · DETERMINISTIC PII CAPTURE &amp; INLINE VAULTING</span>
+                </span>
+                <span className="font-mono text-[10.5px] font-semibold text-amber-800 dark:text-amber-300">
+                  {scenario.piiCapture.miniAppName}
+                </span>
+              </div>
+
+              <div className="space-y-1 text-[11.5px]">
+                <p className="text-slate-600 dark:text-slate-300">
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">Omilia Prompt:</span>{' '}
+                  {scenario.piiCapture.prompt}
+                </p>
+                <p className="text-slate-700 dark:text-slate-200">
+                  {scenario.piiCapture.callerInput}
+                </p>
+              </div>
+
+              <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-md border border-amber-200/80 bg-white/80 p-2.5 dark:border-amber-900/60 dark:bg-slate-950/80">
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Masked Transcript / Log
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11.5px] font-semibold text-slate-900 dark:text-slate-100">
+                    {scenario.piiCapture.maskedDisplay}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Vaulted MCP Token Passed
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    {scenario.piiCapture.vaultFieldKey}={scenario.piiCapture.vaultToken}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-slate-600 dark:text-slate-400">
+                <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                  {scenario.piiCapture.complianceStandard}
+                </span>
+                <span>{scenario.piiCapture.accuracyNote}</span>
+              </div>
+            </div>
+
+            {/* Stage 3: Parallel MCP Fan-Out */}
+            <div
+              className={`rounded-lg border p-3.5 transition-opacity duration-200 ${
+                replayStage >= 3
                   ? 'border-slate-200 bg-slate-50/70 opacity-100 dark:border-slate-800 dark:bg-slate-950/60'
                   : 'border-slate-100 opacity-35 dark:border-slate-800/50'
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span className="font-mono text-[11px] font-semibold text-teal-700 dark:text-teal-400">
-                  02 · PARALLEL ASYNC MCP FAN-OUT
+                  03 · PARALLEL ASYNC MCP FAN-OUT
                 </span>
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-teal-700 dark:text-teal-400">
-                  Resolved in {maxParallelMs}ms concurrent
+                  Resolved in {maxParallelMs}ms · via {scenario.piiCapture.vaultToken}
                 </span>
               </div>
               <div className="space-y-1.5">
@@ -714,17 +775,17 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
               </div>
             </div>
 
-            {/* Stage 3: Lexis Native TTS Reply */}
+            {/* Stage 4: Lexis Native TTS Reply */}
             <div
               className={`rounded-lg border p-3.5 transition-opacity duration-200 ${
-                replayStage >= 3
+                replayStage >= 4
                   ? 'border-teal-200 bg-teal-50/50 opacity-100 dark:border-teal-900/60 dark:bg-teal-950/30'
                   : 'border-slate-100 opacity-35 dark:border-slate-800/50'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                  03 · LEXIS NATIVE TTS REPLY
+                  04 · LEXIS NATIVE TTS REPLY
                 </span>
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                   +42ms TTS ({totalOmiliaMs}ms total loop)
@@ -735,17 +796,17 @@ export const McpInspectorTab: React.FC<McpInspectorTabProps> = ({
               </p>
             </div>
 
-            {/* Stage 4: Warm Transfer UUI */}
+            {/* Stage 5: Warm Transfer UUI */}
             <div
               className={`rounded-lg border p-3 transition-opacity duration-200 ${
-                replayStage >= 4
+                replayStage >= 5
                   ? 'border-slate-200 bg-slate-50 opacity-100 dark:border-slate-800 dark:bg-slate-950'
                   : 'border-slate-100 opacity-35 dark:border-slate-800/50'
               }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="font-mono text-[10.5px] font-semibold text-slate-500 dark:text-slate-400">
-                  04 · SIP / UUI WARM HANDOFF CONTEXT (IF ESCALATED TO COPILOT)
+                  05 · SIP / UUI WARM HANDOFF CONTEXT (IF ESCALATED TO COPILOT)
                 </span>
               </div>
               <code className="block font-mono text-[11px] text-slate-700 dark:text-slate-300 break-all">

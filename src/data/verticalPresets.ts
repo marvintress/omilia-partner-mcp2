@@ -185,10 +185,22 @@ export interface DealMetadata {
   dealOwner: string;
 }
 
+export interface CallTurnPiiCapture {
+  miniAppName: string;
+  prompt: string;
+  callerInput: string;
+  maskedDisplay: string;
+  vaultToken: string;
+  vaultFieldKey: string;
+  complianceStandard: string;
+  accuracyNote: string;
+}
+
 export interface CallTurnScenario {
   intentName: string;
   callerUtterance: string;
   asrTokens: string;
+  piiCapture: CallTurnPiiCapture;
   omiliaReply: string;
   uuiHandoffSummary: string;
   systemPayloads: {
@@ -675,11 +687,22 @@ export const CALL_TURN_SCENARIOS: Record<VerticalKey, CallTurnScenario> = {
     intentName: 'Fraud Alert Confirmation & Card Reissue',
     callerUtterance:
       '“My debit card just got declined at Heathrow—can you unlock it and check my checking balance?”',
-    asrTokens: '8kHz ASR · 98.4% confidence · Zero PII logged',
+    asrTokens: '8kHz ASR · 98.4% confidence · Sovereign perimeter',
+    piiCapture: {
+      miniAppName: 'PCI Card PAN miniApp® (Voice + DTMF)',
+      prompt: '“To verify the card, please say or key your 16-digit debit card number.”',
+      callerInput:
+        'Caller speaks: “Four five three two, eight nine one zero, four four two one, four eight one two.”',
+      maskedDisplay: '•••• •••• •••• 4812',
+      vaultToken: 'tok_pan_4812',
+      vaultFieldKey: 'cardPanToken',
+      complianceStandard: 'PCI-DSS Level 1 · Audio & Log Scrubbed',
+      accuracyNote: '98.6% deterministic digit capture · 0 bytes raw PAN sent to external LLM',
+    },
     omiliaReply:
       '“Verified via TalkGuard. I’ve cleared the £420 Heathrow travel flag on your debit card ending in 4812, and your checking balance is $8,430.50. Would you like an SMS confirmation?”',
     uuiHandoffSummary:
-      'UUI_CTX: TG_PASS=0.96 | CARD_4812=UNFROZEN | TRAVEL_ALERT=UK_7D | BAL=$8,430.50',
+      'UUI_CTX: TG_PASS=0.96 | CARD_TOK=tok_pan_4812(UNFROZEN) | TRAVEL_ALERT=UK_7D | BAL=$8,430.50',
     systemPayloads: [
       { system: 'Core Banking Ledger (z/OS REST)', result: 'Checking Bal: $8,430.50 · Card 4812 Active' },
       { system: 'TalkGuard Passive Biometrics', result: 'Score: 0.96 PASS · Deepfake Check: Clear' },
@@ -691,10 +714,21 @@ export const CALL_TURN_SCENARIOS: Record<VerticalKey, CallTurnScenario> = {
     callerUtterance:
       '“Our power just went out on Oakridge Avenue—is there an outage in our area and when is the crew coming?”',
     asrTokens: '8kHz ASR · Storm noise filter active · 97.9% confidence',
+    piiCapture: {
+      miniAppName: 'Account & ZIP miniApp® (Voice + DTMF)',
+      prompt: '“Please say or enter your 10-digit utility account number and service ZIP code.”',
+      callerInput:
+        'Caller speaks: “Account seven zero four eight, two nine one five, three nine — ZIP zero two one four two.”',
+      maskedDisplay: 'ACCT ••••••1539 · ZIP 02142',
+      vaultToken: 'tok_acct_1539',
+      vaultFieldKey: 'premiseAccountToken',
+      complianceStandard: 'NERC CIP / PII Vault · Inline Masked',
+      accuracyNote: '98.1% storm-noise numeric capture · Tokenized before GIS/AMI lookup',
+    },
     omiliaReply:
       '“I see an active feeder outage affecting 142 homes on Oakridge Avenue. Smart meter ping confirms no power at your premise; a crew is en route with an estimated restoration of 5:45 PM.”',
     uuiHandoffSummary:
-      'UUI_CTX: OMS_TICKET=#OUT-9924 | AMI_PING=OFFLINE | CREW_ETR=17:45 | PRIORITY_MED=FALSE',
+      'UUI_CTX: ACCT_TOK=tok_acct_1539 | OMS_TICKET=#OUT-9924 | AMI_PING=OFFLINE | CREW_ETR=17:45',
     systemPayloads: [
       { system: 'Outage Management GIS (OMS)', result: 'Feeder #18 Fault · Crew #4 Dispatched' },
       { system: 'Smart Meter Telemetry (AMI)', result: 'Last Gasp Received 14:12 · Status: Offline' },
@@ -706,10 +740,21 @@ export const CALL_TURN_SCENARIOS: Record<VerticalKey, CallTurnScenario> = {
     callerUtterance:
       '“I blew a tire on I-95 northbound near Exit 42 and need a tow truck sent out right away.”',
     asrTokens: '8kHz Highway Noise ASR · 98.1% confidence',
+    piiCapture: {
+      miniAppName: 'Policy & DOB miniApp® (Alphanumeric)',
+      prompt: '“Please confirm your auto policy number and date of birth.”',
+      callerInput:
+        'Caller speaks: “Policy A-U-T-O seven seven four one two, born March fourteenth nineteen eighty-five.”',
+      maskedDisplay: 'POL ••••7412 · DOB [REDACTED]',
+      vaultToken: 'tok_pol_77412',
+      vaultFieldKey: 'policyHolderToken',
+      complianceStandard: 'SOC 2 / GLBA PII Vault · Redacted',
+      accuracyNote: '98.3% highway-noise alphanumeric capture · Zero raw DOB in logs',
+    },
     omiliaReply:
       '“I’ve verified your Roadside coverage on your 2023 Outback with zero deductible. I just texted a one-tap GPS pin link—tap it to confirm your exact mile marker and dispatch your tow.”',
     uuiHandoffSummary:
-      'UUI_CTX: POL=AUTO-77412 | COV_ROADSIDE=ACTIVE($0_DED) | TG_FRAUD=LOW | SMS_GPS=SENT',
+      'UUI_CTX: POL_TOK=tok_pol_77412 | COV_ROADSIDE=ACTIVE($0_DED) | TG_FRAUD=LOW | SMS_GPS=SENT',
     systemPayloads: [
       { system: 'Guidewire ClaimCenter', result: 'Pre-Staged Roadside Incident #RS-4081' },
       { system: 'TalkGuard Fraud Scoring', result: 'ANI Match + Voiceprint Clear (Low Risk)' },
@@ -720,11 +765,22 @@ export const CALL_TURN_SCENARIOS: Record<VerticalKey, CallTurnScenario> = {
     intentName: 'Appointment Rescheduling & Co-Pay Check',
     callerUtterance:
       '“I need to move my Thursday cardiology follow-up to Friday morning and check what my specialist co-pay is.”',
-    asrTokens: 'HIPAA Zero-Egress ASR · Inline PHI Redacted',
+    asrTokens: 'HIPAA Zero-Egress ASR · Sovereign perimeter',
+    piiCapture: {
+      miniAppName: 'HIPAA Member ID & DOB miniApp®',
+      prompt: '“For HIPAA verification, please say your Member ID and date of birth.”',
+      callerInput:
+        'Caller speaks: “Member ID M-E-D nine zero four two one eight, date of birth July eighth nineteen seventy-nine.”',
+      maskedDisplay: 'MBR •••••9042 · DOB [PHI_REDACTED]',
+      vaultToken: 'tok_phi_9042',
+      vaultFieldKey: 'fhirPatientToken',
+      complianceStandard: 'HIPAA BAA · Zero-Egress PHI Vault',
+      accuracyNote: '98.2% deterministic PHI capture · Never leaves HIPAA boundary',
+    },
     omiliaReply:
       '“I found an opening with Dr. Patel this Friday at 9:30 AM. Your in-network specialist co-pay is $35, and your deductible is already met. Should I lock in Friday at 9:30 AM?”',
     uuiHandoffSummary:
-      'UUI_CTX: FHIR_PAT=REDACTED | SLOT=FRI_0930_PATEL | EDI_271_COPAY=$35 | HIPAA_ZERO_EGRESS=TRUE',
+      'UUI_CTX: FHIR_TOK=tok_phi_9042(REDACTED) | SLOT=FRI_0930_PATEL | EDI_271_COPAY=$35 | HIPAA_ZERO_EGRESS=TRUE',
     systemPayloads: [
       { system: 'Epic FHIR R4 Patient Record', result: 'Authenticated DOB/ZIP · Dr. Patel Follow-Up' },
       { system: 'Payer Eligibility (EDI 270/271)', result: 'In-Network Active · Specialist Co-Pay $35' },
@@ -736,10 +792,21 @@ export const CALL_TURN_SCENARIOS: Record<VerticalKey, CallTurnScenario> = {
     callerUtterance:
       '“My fiber router has been blinking red for ten minutes—can you check if there’s a line fault on my account?”',
     asrTokens: '8kHz ASR · 98.6% alphanumeric accuracy',
+    piiCapture: {
+      miniAppName: 'Account PIN & Serial miniApp®',
+      prompt: '“Please say or key your 4-digit account PIN and the last 5 characters of your router serial.”',
+      callerInput:
+        'Caller speaks: “PIN eight four two nine, serial Sierra November eight eight four one two.”',
+      maskedDisplay: 'PIN •••• · SERIAL SN88412',
+      vaultToken: 'tok_pin_sn88412',
+      vaultFieldKey: 'subscriberPinToken',
+      complianceStandard: 'CPNI / PCI Masked · Audio Scrubbed',
+      accuracyNote: '98.6% NATO phonetic & numeric capture · PIN never exposed to LLM',
+    },
     omiliaReply:
       '“I ran a remote ONT line test and confirmed your optical signal is healthy, with no area outage. I’ve triggered a 60-second firmware sync to your gateway—the light should turn solid green shortly.”',
     uuiHandoffSummary:
-      'UUI_CTX: ONT_SIGNAL=-18dBm_OK | AREA_OUTAGE=NONE | REMOTE_RESET=TRIGGERED | CRM_CASE=#TC-310',
+      'UUI_CTX: PIN_TOK=tok_pin_sn88412 | ONT_SIGNAL=-18dBm_OK | REMOTE_RESET=TRIGGERED | CRM_CASE=#TC-310',
     systemPayloads: [
       { system: 'Order Management / WMS', result: 'Gateway Serial SN88412 Active · No Swap Pending' },
       { system: 'Network & Router Diagnostics', result: 'Optical Signal OK (-18 dBm) · Reset Sent' },

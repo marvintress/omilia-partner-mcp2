@@ -695,10 +695,10 @@ export const WorkbenchGuideWidget: React.FC<WorkbenchGuideWidgetProps> = ({
       name: 'Voice Latency Waterfall, Live Call Turn Replay & Audit Wire Trace',
       currentValue: `${maxParallelMs + 42}ms Omilia total`,
       whatItDoes:
-        'Contrasts Omilia’s Parallel Async MCP + <45ms Lexis TTS against multi-hop sequential chains relative to the 1,200ms hang-up threshold, and replays a 4-stage live turn (ASR → Parallel MCP → Lexis → SIP/UUI Handoff) with Glass Box JSON-RPC traces.',
+        'Contrasts Omilia’s Parallel Async MCP + <45ms Lexis TTS against multi-hop sequential chains relative to the 1,200ms hang-up threshold, and replays a 5-stage live turn (ASR → Deterministic miniApp® PII Capture & Inline Vaulting → Parallel MCP → Lexis → SIP/UUI Handoff) with Glass Box JSON-RPC traces.',
       whyItMatters:
-        'Visually proves why sub-1s turn latency preserves containment and how UUI warm handoffs preserve full caller context for escalated CSR CoPilot calls.',
-      keywords: ['waterfall', 'latency', '1200', '300ms', 'lexis', 'replay', 'call turn', 'uui', 'audit', 'wire trace', 'glass box'],
+        'Visually proves both PCI/HIPAA zero-egress PII tokenization (0 bytes raw PAN/PHI sent to external LLMs) and why sub-1s turn latency preserves containment while passing clean UUI context to CoPilot agents.',
+      keywords: ['waterfall', 'latency', '1200', '300ms', 'lexis', 'replay', 'call turn', 'pii', 'pci', 'hipaa', 'card', 'vault', 'token', 'mask', 'uui', 'audit', 'wire trace', 'glass box'],
       actionLabel: 'Open MCP Inspector',
       onAction: () => onSelectTab('mcp'),
     },
