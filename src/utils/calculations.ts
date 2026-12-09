@@ -1068,7 +1068,7 @@ export function buildDealCsv(params: {
     : [];
 
   const rows: string[][] = [
-    ['Omilia Partner Workbench Export', preset.name],
+    ['Omilia Copilot Export', preset.name],
     [
       'Competitive Comparison Baseline',
       `${comp.title}${

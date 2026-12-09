@@ -30,7 +30,7 @@ export const TopBar: React.FC<TopBarProps> = ({ activeTab, onSelectTab, onOpenBr
           }}
           className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-sm"
         >
-          Omilia Partner Workbench
+          Omilia Copilot
         </a>
 
         {/* Zone 2: 4 Single-line Navigation Links */}

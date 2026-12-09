@@ -856,7 +856,7 @@ export default function App() {
               {tabPrintLabels[activeTab]}
             </div>
             <h1 className="font-display text-lg font-bold text-slate-900">
-              Omilia Partner Workbench — {dealMeta.prospectName ? `${dealMeta.prospectName} · ` : ''}
+              Omilia Copilot — {dealMeta.prospectName ? `${dealMeta.prospectName} · ` : ''}
               {preset.name}
             </h1>
           </div>
@@ -1111,7 +1111,7 @@ export default function App() {
 
       <footer className="no-print border-t border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-4 text-xs text-slate-500 dark:text-slate-400">
-          <span>Omilia Partner Workbench · Deterministic + Agentic MCP Deal-Scoping</span>
+          <span>Omilia Copilot · Deterministic + Agentic MCP Deal-Scoping</span>
           <div className="flex items-center gap-4">
             <button
               type="button"

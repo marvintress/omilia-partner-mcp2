@@ -195,7 +195,7 @@ export const WorkbenchGuideWidget: React.FC<WorkbenchGuideWidgetProps> = ({
     {
       id: 'welcome',
       role: 'assistant',
-      text: `Welcome to the Omilia Partner Workbench. I can walk you through all 5 tabs (Unit Economics, AI Radar, POV / POC, Deal Scoping, MCP Inspector), explain every slider and metering rule (incl. Flagship Voice $0.46 vs. Discounted Mini $0.36 BYOLLM stack tiers, 35% competitor attempt burn, build + 2-mo ramp, and Hard P&L realization), open the Customer Discovery Sheet (.xlsx/.csv), or export your Value Prop Deck (.pptx) for ${preset.shortName}.\n\nAsk any question—like "Explain Flagship vs. Mini BYOLLM", "Open Customer Sheet", or "Explain every control on this tab"—or switch to "Controls & Why" above.`,
+      text: `Welcome to Omilia Copilot. I can walk you through all 5 tabs (Unit Economics, AI Radar, POV / POC, Deal Scoping, MCP Inspector), explain every slider and metering rule (incl. Flagship Voice $0.46 vs. Discounted Mini $0.36 BYOLLM stack tiers, 35% competitor attempt burn, build + 2-mo ramp, and Hard P&L realization), open the Customer Discovery Sheet (.xlsx/.csv), or export your Value Prop Deck (.pptx) for ${preset.shortName}.\n\nAsk any question—like "Explain Flagship vs. Mini BYOLLM", "Open Customer Sheet", or "Explain every control on this tab"—or switch to "Controls & Why" above.`,
     },
   ]);
 

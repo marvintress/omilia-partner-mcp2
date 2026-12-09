@@ -211,7 +211,7 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
   const partnerTitle = dealMeta.partnerName.trim() || 'Partner Delivery Team';
   const ccaasTitle = dealMeta.ccaasPlatform.trim() || 'Enterprise CCaaS (Neutral)';
   const ownerTitle = dealMeta.dealOwner.trim() || 'Partner Architect';
-  const footerTag = `Omilia Partner Workbench · ${prospectTitle} · ${preset.shortName} vs. ${comp.shortLabel}`;
+  const footerTag = `Omilia Copilot · ${prospectTitle} · ${preset.shortName} vs. ${comp.shortLabel}`;
   const totalSlides = 10;
 
   const pptx = new PptxGenJS();
@@ -237,7 +237,7 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
       line: { color: C.teal, width: 0 },
     });
 
-    slide.addText('OMILIA PARTNER WORKBENCH · CONFIGURED EXECUTIVE VALUE PROPOSITION', {
+    slide.addText('OMILIA COPILOT · CONFIGURED EXECUTIVE VALUE PROPOSITION', {
       x: 0.75,
       y: 0.68,
       w: 11.8,
@@ -371,7 +371,7 @@ export async function downloadValuePropDeck(params: ExportDeckParams): Promise<s
 
     slide.addNotes(
       `SPEAKER NOTES — SLIDE 1:\n` +
-        `This deck was generated directly from the Omilia Partner Workbench for ${prospectTitle} (${preset.name}).\n` +
+        `This deck was generated directly from Omilia Copilot for ${prospectTitle} (${preset.name}).\n` +
         `Key narrative: Benchmark Omilia's Vertically Integrated Sovereign Stack against both the current Legacy IVR baseline and ${comp.title} (${comp.examples}).\n` +
         `Lead with the four executive outcomes: ${formatCurrencyCompact(results.annualNetSavings)}/yr net savings, ${formatCurrencyCompact(payback.threeYearCompetitorSavings)} 3-year advantage vs. ${comp.shortLabel}, ${payback.paybackMonths !== null ? `${payback.paybackMonths.toFixed(1)}-month` : 'N/A'} break-even payback, and ${hlee.timelineLabel} time-to-value.`
     );

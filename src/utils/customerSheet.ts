@@ -508,7 +508,7 @@ export async function downloadCustomerSpreadsheet(
   const ExcelJSModule = await import('exceljs');
   const ExcelJSClass = ExcelJSModule.default;
   const wb = new ExcelJSClass.Workbook();
-  wb.creator = 'Omilia Partner Workbench';
+  wb.creator = 'Omilia Copilot';
   wb.created = new Date();
 
   const preset = VERTICAL_PRESETS[state.vertical];
@@ -538,7 +538,7 @@ export async function downloadCustomerSpreadsheet(
   // Title & Instructions Banner
   ws.mergeCells('A1:F1');
   const titleCell = ws.getCell('A1');
-  titleCell.value = `OMILIA PARTNER WORKBENCH — CUSTOMER DISCOVERY INTAKE QUESTIONNAIRE`;
+  titleCell.value = `OMILIA COPILOT — CUSTOMER DISCOVERY INTAKE QUESTIONNAIRE`;
   titleCell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: headerText } };
   titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: navy } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
@@ -785,7 +785,7 @@ export async function downloadCustomerSpreadsheet(
   });
 
   const glossaryNotes = [
-    ['Key Term', 'What It Means in the Omilia Partner Workbench'],
+    ['Key Term', 'What It Means in Omilia Copilot'],
     [
       'Hard P&L Labor Realization (%)',
       'Percent of freed agent payroll realized as cash budget savings via natural attrition (25–35%/yr), BPO flex-down, and hiring avoidance—without assuming Day-1 layoffs. The remaining share stays in the contact center as Reclaimed Capacity.',
